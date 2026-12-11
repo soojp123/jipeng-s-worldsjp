@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081723">
+  <title>信号室</title>
+  <link rel="icon" href="assets/frost-mark.png">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="scene.js?v=featured-shelf"></script>
+</head>
+<body>
+  <main>
+    <canvas id="world" aria-label="信号室。拖动冰晶来移动它，拖动空地可旋转，滚轮或双指可缩放。键盘方向键旋转，空格轻弹冰晶，Home 恢复视角。"
+      tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - Space Home"></canvas>
+    <canvas id="snowfall" aria-hidden="true"></canvas>
+
+    <div class="studio-chrome" aria-label="作品展示界面">
+      <header class="studio-identity">
+        <div class="studio-brand">JIPENG<br>SU</div>
+        <p>// Portfolio © 2026<br>Jipeng Su.<br>Selected Works.</p>
+      </header>
+
+      <section class="studio-manifesto">
+        <p class="studio-index">///// Profile</p>
+        <h1>Designing the next<br>layer of objects,<br>spaces and<br>digital experience.</h1>
+      </section>
+
+      <section class="studio-discover" aria-label="探索作品">
+        <button id="shelf-cta" type="button">Scroll down to<br>discover.</button>
+      </section>
+
+      <button id="sound-status" class="sound-status" type="button" aria-label="收音机播放控制">
+        <span aria-hidden="true">◁×</span>
+        <span id="sound-text">Sound: Off</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="portfolio-backdrop" id="portfolio-backdrop" hidden></div>
+  <aside class="portfolio-panel" id="portfolio-panel" aria-hidden="true" aria-label="作品集">
+    <header class="portfolio-header">
+      <div>
+        <p class="portfolio-kicker">SELECTED WORK · 2024—2026</p>
+        <h1>宿济鹏作品集</h1>
+      </div>
+      <button id="portfolio-close" class="portfolio-close" type="button" aria-label="关闭作品集">关闭</button>
+    </header>
+    <nav class="project-nav" id="project-nav" aria-label="作品分类"></nav>
+    <section class="project-viewer" id="project-viewer" aria-live="polite"></section>
+  </aside>
+
+  <audio id="ambient-audio" preload="auto" loop src="assets/audio/merry-christmas-mr-lawrence.wav"></audio>
+</body>
+</html>
