@@ -27,7 +27,7 @@
       </section>
 
       <section class="studio-discover" aria-label="探索作品">
-        <button id="shelf-cta" type="button">Scroll down to<br>discover.</button>
+        <button id="shelf-cta" type="button">Let's explore<br>together.</button>
       </section>
 
       <button id="sound-status" class="sound-status" type="button" aria-label="收音机播放控制">
@@ -38,16 +38,52 @@
   </main>
 
   <div class="portfolio-backdrop" id="portfolio-backdrop" hidden></div>
-  <aside class="portfolio-panel" id="portfolio-panel" aria-hidden="true" aria-label="作品集">
+  <aside class="portfolio-panel" id="portfolio-panel" role="dialog" aria-hidden="true" aria-label="作品集" aria-modal="true">
     <header class="portfolio-header">
       <div>
-        <p class="portfolio-kicker">SELECTED WORK · 2024—2026</p>
-        <h1>宿济鹏作品集</h1>
+        <p class="portfolio-kicker">A BORDER COLLIE IN YOUR PORTFOLIO</p>
+        <h1>和小边聊聊</h1>
       </div>
       <button id="portfolio-close" class="portfolio-close" type="button" aria-label="关闭作品集">关闭</button>
     </header>
-    <nav class="project-nav" id="project-nav" aria-label="作品分类"></nav>
-    <section class="project-viewer" id="project-viewer" aria-live="polite"></section>
+    <div class="portfolio-stage" id="portfolio-stage">
+      <button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false" aria-controls="portfolio-chat">
+        <img src="assets/portfolio/guide-border-collie.png" alt="">
+        <span class="chat-toggle-copy">
+          <strong id="chat-toggle-title">问问小边，发现作品</strong>
+          <span id="chat-toggle-subtitle">点开聊天，作品也会留在这里</span>
+        </span>
+        <span class="chat-toggle-icon" aria-hidden="true">＋</span>
+      </button>
+      <section class="portfolio-chat" id="portfolio-chat" aria-label="和作品集边牧向导聊天">
+        <div class="robot-identity">
+          <img class="guide-character" src="assets/portfolio/guide-border-collie.png" alt="">
+          <div>
+            <strong>小边</strong>
+            <span class="robot-status"><i></i> ONLINE · BORDER COLLIE GUIDE</span>
+          </div>
+        </div>
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+          <p class="chat-bubble bot-bubble">嗨！我是小边 🐾 济鹏作品集的边牧向导。想看什么作品？直接问我，或者点下面的灵感问题。</p>
+        </div>
+        <div class="chat-prompts" id="chat-prompts" aria-label="试试这样问">
+          <button type="button" data-prompt="有什么互动设计？">有什么互动设计？</button>
+          <button type="button" data-prompt="带我看看龙的作品">龙的作品</button>
+          <button type="button" data-prompt="我想看简历">看简历</button>
+          <button type="button" data-prompt="给我随机推荐一个">随机推荐 ✦</button>
+        </div>
+        <form class="chat-composer" id="chat-form">
+          <label class="sr-only" for="chat-input">给小边发消息</label>
+          <input id="chat-input" name="message" type="text" maxlength="160" placeholder="试试问：有没有叙事空间？" autocomplete="off">
+          <button id="chat-send" type="submit" aria-label="发送消息">↑</button>
+        </form>
+        <p class="chat-footnote">小边只懂这份作品集，但很乐意带你逛逛。</p>
+      </section>
+      <section class="portfolio-workspace" aria-label="作品展示">
+        <nav class="project-nav" id="project-nav" aria-label="作品分类"></nav>
+        <section class="project-viewer" id="project-viewer" aria-live="polite"></section>
+      </section>
+    </div>
   </aside>
 
   <audio id="ambient-audio" preload="auto" loop src="assets/audio/merry-christmas-mr-lawrence.wav"></audio>

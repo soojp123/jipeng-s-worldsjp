@@ -247,8 +247,18 @@ function createScene() {
 const portfolioClose = document.querySelector("#portfolio-close");
 const portfolioPanel = document.querySelector("#portfolio-panel");
 const portfolioBackdrop = document.querySelector("#portfolio-backdrop");
+const portfolioStage = document.querySelector("#portfolio-stage");
+const chatToggle = document.querySelector("#chat-toggle");
+const chatToggleTitle = document.querySelector("#chat-toggle-title");
+const chatToggleSubtitle = document.querySelector("#chat-toggle-subtitle");
+const chatToggleIcon = document.querySelector(".chat-toggle-icon");
 const projectNav = document.querySelector("#project-nav");
 const projectViewer = document.querySelector("#project-viewer");
+const chatLog = document.querySelector("#chat-log");
+const chatForm = document.querySelector("#chat-form");
+const chatInput = document.querySelector("#chat-input");
+const chatSend = document.querySelector("#chat-send");
+const chatPrompts = document.querySelector("#chat-prompts");
 
 const imageRange = (folder, prefix, count) => Array.from({length: count}, (_, i) =>
   `assets/portfolio/${folder}/${prefix}-${String(i+1).padStart(2,"0")}.jpg`
@@ -315,12 +325,107 @@ const projects = [
 ];
 
 let activeProject = projects[0].id;
+let chatBusy = false;
+let lastRecommendation = null;
+
+function setMobileChatExpanded(expanded, projectTitle = null) {
+  if (!matchMedia("(max-width: 720px)").matches) return;
+  portfolioStage.classList.toggle("is-chat-open", expanded);
+  chatToggle.setAttribute("aria-expanded", String(expanded));
+  chatToggleTitle.textContent = expanded ? "和小边聊聊" : projectTitle ? `小边推荐：${projectTitle}` : "问问小边，发现作品";
+  chatToggleSubtitle.textContent = expanded ? "问一句，相关作品会在下方展开" : projectTitle ? "点此继续聊天，作品也在下方" : "点开聊天，作品也会留在这里";
+  chatToggleIcon.textContent = expanded ? "−" : "＋";
+}
+
+function appendChatMessage(message, sender) {
+  const bubble = document.createElement("p");
+  bubble.className = `chat-bubble ${sender}-bubble`;
+  bubble.textContent = message;
+  chatLog.append(bubble);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function matchProject(message) {
+  const query = message.toLocaleLowerCase();
+  const routes = [
+    { id:"resume-en", words:["英文简历","english resume","resume","cv"] },
+    { id:"resume-cn", words:["中文简历","简历","履历","教育经历"] },
+    { id:"ied", words:["ied","information experience","信息体验"] },
+    { id:"rca", words:["rca","digital direction","数字方向"] },
+    { id:"featured", words:["龙","dragon","透明装置","featured works"] },
+    { id:"interaction", words:["互动","交互","interaction","interactive","触发","装置"] },
+    { id:"narrative", words:["叙事","展览","展陈","narrative","exhibition"] },
+    { id:"cci", words:["编程","计算创意","creative computing","cci","coding"] },
+    { id:"projects", words:["独立项目","原型","prototype","research","研究"] },
+  ];
+  return routes.find(route => route.words.some(word => query.includes(word)))?.id ?? null;
+}
+
+function setChatBusy(busy) {
+  chatBusy = busy;
+  chatSend.disabled = busy;
+  chatPrompts.querySelectorAll("button").forEach(button => { button.disabled = busy; });
+  projectNav.querySelectorAll("button").forEach(button => { button.disabled = busy; });
+}
+
+function sendQuestion(rawMessage, projectId = null) {
+  const message = rawMessage.trim();
+  if (!message || chatBusy) return;
+  appendChatMessage(message, "user");
+  chatInput.value = "";
+
+  const typing = document.createElement("p");
+  typing.className = "chat-bubble bot-bubble typing-bubble";
+  typing.setAttribute("aria-label", "小边正在思考");
+  typing.innerHTML = "<i></i><i></i><i></i>";
+  chatLog.append(typing);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  setChatBusy(true);
+
+  window.setTimeout(() => {
+    typing.remove();
+    const query = message.toLocaleLowerCase();
+    let matchedId = projectId ?? matchProject(query);
+    let reply;
+
+    if (query.includes("随机") || query.includes("推荐")) {
+      const suggestions = ["featured","interaction","narrative","cci","projects"];
+      const available = suggestions.filter(id => id !== lastRecommendation);
+      matchedId = available[Math.floor(Math.random() * available.length)] ?? suggestions[0];
+      lastRecommendation = matchedId;
+      const project = projects.find(item => item.id === matchedId);
+      reply = `🎲 雷达转了一圈，推荐你看「${project.title}」！${project.description} 我把它放到右边啦。`;
+    } else if (matchedId) {
+      const project = projects.find(item => item.id === matchedId);
+      reply = `找到啦！「${project.title}」${project.description} 作品已经在右边展开，点图片还能查看大图。`;
+    } else if (/你好|嗨|hello|^hi\b/.test(query)) {
+      reply = "嗨！我的作品雷达已上线 ✨ 可以问我互动设计、叙事空间、创意编程、龙形装置，或者简历。";
+    } else if (/你是谁|你叫什么|who are you/.test(query)) {
+      reply = "我是小边，济鹏作品集里的边牧向导。虽然不会什么都知道，但找作品我很在行！";
+    } else if (/谢谢|thanks|thank you/.test(query)) {
+      reply = "不客气！想继续逛就再问我，或者直接点右边的分类按钮。";
+    } else {
+      reply = "嗯……我的作品雷达没扫到这个关键词 😅 试试问我「有什么互动设计」「带我看看龙的作品」或「我想看简历」。";
+    }
+
+    if (matchedId) {
+      renderProject(matchedId);
+      setMobileChatExpanded(false, projects.find(item => item.id === matchedId).title);
+    }
+    appendChatMessage(reply, "bot");
+    setChatBusy(false);
+    chatInput.focus();
+  }, 420);
+}
 
 function openPortfolio(projectId = null) {
   portfolioBackdrop.hidden = false;
   portfolioPanel.classList.add("is-open");
   portfolioPanel.setAttribute("aria-hidden","false");
-  if (projectId) renderProject(projectId);
+  if (projectId) {
+    renderProject(projectId);
+    setMobileChatExpanded(false, projects.find(item => item.id === projectId)?.title);
+  }
   portfolioClose.focus();
 }
 
@@ -341,12 +446,14 @@ function openLightbox(src, alt) {
 }
 
 function renderProject(id) {
-  activeProject = id;
   const project = projects.find(item => item.id === id);
+  if (!project) return;
+  activeProject = id;
+  projectViewer.scrollTop = 0;
   projectNav.querySelectorAll("button").forEach(button => {
     button.classList.toggle("is-active", button.dataset.project === id);
   });
-  const intro = `<div class="project-intro"><div><h2>${project.title}</h2><p>${project.meta}</p></div></div><p>${project.description}</p>`;
+  const intro = `<div class="project-intro"><p class="project-meta">${project.meta}</p><h2>${project.title}</h2><p>${project.description}</p></div>`;
   if (project.pdf) {
     const openLabel = project.download ? "在新标签页打开原文档 ↗" : "在新标签页打开 PDF ↗";
     const download = project.download ? `<a class="pdf-link" href="${project.download}" download>下载原始文件 ↓</a>` : "";
@@ -364,14 +471,29 @@ function renderProject(id) {
 projectNav.innerHTML = projects.map(project => `<button class="project-tab" type="button" data-project="${project.id}">${project.title}</button>`).join("");
 projectNav.addEventListener("click", event => {
   const button = event.target.closest("[data-project]");
-  if (button) renderProject(button.dataset.project);
+  if (button) sendQuestion(button.textContent, button.dataset.project);
+});
+chatToggle.addEventListener("click", () => {
+  const expanded = !portfolioStage.classList.contains("is-chat-open");
+  setMobileChatExpanded(expanded);
+  if (expanded) chatInput.focus();
+});
+chatForm.addEventListener("submit", event => {
+  event.preventDefault();
+  sendQuestion(chatInput.value);
+});
+chatPrompts.addEventListener("click", event => {
+  const button = event.target.closest("[data-prompt]");
+  if (button) sendQuestion(button.dataset.prompt);
 });
 portfolioClose.addEventListener("click", closePortfolio);
 portfolioBackdrop.addEventListener("click", closePortfolio);
 window.addEventListener("portfolio-open", () => openPortfolio("interaction"));
 window.addEventListener("keydown", event => {
   if (event.key === "Escape" && portfolioPanel.classList.contains("is-open")) closePortfolio();
-  if (event.key.toLowerCase() === "p" && !event.metaKey && !event.ctrlKey) openPortfolio("interaction");
+  const target = event.target;
+  const isEditing = target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"));
+  if (!isEditing && event.key.toLowerCase() === "p" && !event.metaKey && !event.ctrlKey) openPortfolio("interaction");
 });
 renderProject(activeProject);
 
